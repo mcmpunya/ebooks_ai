@@ -28,76 +28,20 @@
       font-weight: 500;
     }
     a:hover { background: #eef2f6; }
-    .error { color: #cf222e; font-weight: 500; }
   </style>
 </head>
 <body>
   <h1>Ebooks Library</h1>
-  <div id="content">Loading PDFs...</div>
-
-  <script>
-    const owner = 'mcmpunya';
-    const repo = 'ebooks_ai';
-    const branch = 'main';
-
-    async function loadPDFs() {
-      const container = document.getElementById('content');
-      try {
-        const apiBase = 'https://' + 'https://github.com';
-        const apiUrl = `${apiBase}${owner}/${repo}/git/trees/${branch}?recursive=1`;
-
-        const res = await fetch(apiUrl);
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-
-        const data = await res.json();
-        const pdfs = data.tree.filter(
-          item => item.type === 'blob' && item.path.toLowerCase().endsWith('.pdf')
-        );
-
-        if (pdfs.length === 0) {
-          container.innerHTML = '<p>No PDF files found.</p>';
-          return;
-        }
-
-        const grouped = {};
-        pdfs.forEach(file => {
-          const parts = file.path.split('/');
-          const folder = parts.length > 1 ? parts.slice(0, -1).join('/') : 'General';
-          if (!grouped[folder]) grouped[folder] = [];
-          grouped[folder].push(file.path);
-        });
-
-        container.innerHTML = '';
-        for (const [folder, files] of Object.entries(grouped)) {
-          const heading = document.createElement('h2');
-          heading.textContent = folder;
-          container.appendChild(heading);
-
-          const ul = document.createElement('ul');
-          files.forEach(filePath => {
-            const li = document.createElement('li');
-            const a = document.createElement('a');
-
-            const rawName = filePath.split('/').pop().replace(/\.pdf$/i, '');
-            a.textContent = rawName.replace(/[_-]+/g, ' ');
-            a.href = encodeURI(filePath);
-            a.target = '_blank';
-
-            li.appendChild(a);
-            ul.appendChild(li);
-          });
-          container.appendChild(ul);
-        }
-      } catch (err) {
-        container.innerHTML = `<p class="error">Failed to load PDF list (${err.message}).</p>`;
-        console.error(err);
-      }
-    }
-
-    loadPDFs();
-  </script>
+  <h2>General</h2>
+  <ul>
+    <li><a href="Fat_Fasting_Research_Report.pdf" target="_blank">Fat Fasting Research Report</a></li>
+    <li><a href="Mitos_Kolesterol_dan_Gula.pdf" target="_blank">Mitos Kolesterol dan Gula</a></li>
+    <li><a href="Psikologi_dalam_Mendidik_Kanak-Kanak.pdf" target="_blank">Psikologi dalam Mendidik Kanak Kanak</a></li>
+  </ul>
+  <h2>kids</h2>
+  <ul>
+    <li><a href="kids/Buku-Siapa-Cipta-Semua-Ini.pdf" target="_blank">Buku Siapa Cipta Semua Ini</a></li>
+    <li><a href="kids/Kisah_25_Rasul.pdf" target="_blank">Kisah 25 Rasul</a></li>
+  </ul>
 </body>
 </html>
-
