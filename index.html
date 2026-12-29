@@ -43,11 +43,19 @@
       const container = document.getElementById('content');
       try {
         // Fetch the entire file tree of the repository recursively
-        const res = await fetch(`https://github.com{owner}/${repo}/git/trees/${branch}?recursive=1`);
+        const apiUrl  = await fetch(`https://github.com{owner}/${repo}/git/trees/${branch}?recursive=1`);
+        const res = await fetch(apiUrl);
+
+        if (!res.ok) {
+          throw new Error(`GitHub API error: ${res.status}`);
+        }
+
         const data = await res.json();
 
         // Filter only .pdf files
-        const pdfs = data.tree.filter(item => item.type === 'blob' && item.path.toLowerCase().endsWith('.pdf'));
+        const pdfs = data.tree.filter(
+	  item => item.type === 'blob' && item.path.toLowerCase().endsWith('.pdf')
+        );
 
         if (pdfs.length === 0) {
           container.innerHTML = '<p>No PDF files found.</p>';
