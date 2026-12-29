@@ -28,6 +28,7 @@
       font-weight: 500;
     }
     a:hover { background: #eef2f6; }
+    .error { color: #cf222e; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -42,19 +43,17 @@
     async function loadPDFs() {
       const container = document.getElementById('content');
       try {
-        // Fetch the entire file tree of the repository recursively
-        const apiUrl  = await fetch(`https://github.com{owner}/${repo}/git/trees/${branch}?recursive=1`);
-        const res = await fetch(apiUrl);
+        const apiBase = 'https://' + 'https://github.com';
+        const apiUrl = `${apiBase}${owner}/${repo}/git/trees/${branch}?recursive=1`;
 
+        const res = await fetch(apiUrl);
         if (!res.ok) {
-          throw new Error(`GitHub API error: ${res.status}`);
+          throw new Error(`HTTP ${res.status}`);
         }
 
         const data = await res.json();
-
-        // Filter only .pdf files
         const pdfs = data.tree.filter(
-	  item => item.type === 'blob' && item.path.toLowerCase().endsWith('.pdf')
+          item => item.type === 'blob' && item.path.toLowerCase().endsWith('.pdf')
         );
 
         if (pdfs.length === 0) {
@@ -62,7 +61,6 @@
           return;
         }
 
-        // Group PDFs by folder
         const grouped = {};
         pdfs.forEach(file => {
           const parts = file.path.split('/');
@@ -71,7 +69,6 @@
           grouped[folder].push(file.path);
         });
 
-        // Render links
         container.innerHTML = '';
         for (const [folder, files] of Object.entries(grouped)) {
           const heading = document.createElement('h2');
@@ -82,22 +79,19 @@
           files.forEach(filePath => {
             const li = document.createElement('li');
             const a = document.createElement('a');
-            
-            // Clean up filename for display (remove folder, .pdf, and underscores/hyphens)
+
             const rawName = filePath.split('/').pop().replace(/\.pdf$/i, '');
             a.textContent = rawName.replace(/[_-]+/g, ' ');
-            
-            // Point directly to the hosted file on GitHub Pages
             a.href = encodeURI(filePath);
             a.target = '_blank';
-            
+
             li.appendChild(a);
             ul.appendChild(li);
           });
           container.appendChild(ul);
         }
       } catch (err) {
-        container.innerHTML = '<p>Failed to load PDF list.</p>';
+        container.innerHTML = `<p class="error">Failed to load PDF list (${err.message}).</p>`;
         console.error(err);
       }
     }
@@ -106,3 +100,4 @@
   </script>
 </body>
 </html>
+
